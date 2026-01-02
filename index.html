@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Value Bet & Gestão de Banca - Método Analytics</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: #fff;
+            margin-bottom: 40px;
+            padding: 30px 0;
+            border-bottom: 3px solid #d4af37;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            color: #d4af37;
+            font-weight: 500;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .tab-button {
+            padding: 12px 24px;
+            border: 2px solid #d4af37;
+            background-color: transparent;
+            color: #d4af37;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 600;
+            border-radius: 5px;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .tab-button:hover {
+            background-color: #d4af37;
+            color: #1a1a1a;
+        }
+
+        .tab-button.active {
+            background-color: #d4af37;
+            color: #1a1a1a;
+        }
+
+        .tab-content {
+            display: none;
+            background: white;
+            border-radius: 10px;
+            padding: 40px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #1a1a1a;
+            font-size: 1em;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #d4af37;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        button[type="button"],
+        button[type="submit"] {
+            flex: 1;
+            padding: 14px 28px;
+            background-color: #d4af37;
+            color: #1a1a1a;
+            border: none;
+            border-radius: 5px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.3s ease;
+        }
+
+        button[type="button"]:hover,
+        button[type="submit"]:hover {
+            background-color: #c99f2e;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(212, 175, 55, 0.3);
+        }
+
+        .result-box {
+            background: linear-gradient(135deg, #f5f5f5 0%, #e8e8e8 100%);
+            border-left: 5px solid #d4af37;
+            padding: 20px;
+            margin-top: 25px;
+            border-radius: 5px;
+            display: none;
+        }
+
+        .result-box.show {
+            display: block;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .result-row:last-child {
+            border-bottom: none;
+        }
+
+        .result-label {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .result-value {
+            font-weight: 700;
+            color: #d4af37;
+            font-size: 1.1em;
+        }
+
+        .value-bet-indicator {
+            padding: 15px;
+            border-radius: 5px;
+            text-align: center;
+            font-weight: 700;
+            font-size: 1.1em;
+            margin-top: 15px;
+        }
+
+        .value-bet-positive {
+            background-color: #d4edda;
+            color: #155724;
+            border: 2px solid #28a745;
+        }
+
+        .value-bet-negative {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 2px solid #f5c6cb;
+        }
+
+        .info-box {
+            background-color: #e7f3ff;
+            border-left: 4px solid #2196F3;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+            color: #0c5aa0;
+            font-size: 0.95em;
+            line-height: 1.6;
+        }
+
+        .formula-box {
+            background-color: #f9f9f9;
+            border: 2px solid #ddd;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.95em;
+            overflow-x: auto;
+        }
+
+        .footer {
+            text-align: center;
+            color: #999;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid #444;
+            font-size: 0.9em;
+        }
+
+        .footer a {
+            color: #d4af37;
+            text-decoration: none;
+        }
+
+        .footer a:hover {
+            text-decoration: underline;
+        }
+
+        h2 {
+            color: #1a1a1a;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 0.95em;
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📊 Calculadora de Value Bet</h1>
+            <p>Método Analytics - Trading Esportivo</p>
+        </div>
+
+        <div class="tabs">
+            <button class="tab-button active" onclick="switchTab('value-bet')">Value Bet</button>
+            <button class="tab-button" onclick="switchTab('kelly')">Critério de Kelly</button>
+            <button class="tab-button" onclick="switchTab('probabilidade')">Probabilidade Implícita</button>
+            <button class="tab-button" onclick="switchTab('guia')">Guia de Uso</button>
+        </div>
+
+        <!-- TAB 1: VALUE BET -->
+        <div id="value-bet" class="tab-content active">
+            <h2>Detector de Value Bet (EV+)</h2>
+            <p class="subtitle">Identifique automaticamente se uma aposta possui Valor Esperado Positivo. Uma Value Bet ocorre quando: (Odd × Probabilidade Real) > 1</p>
+
+            <div class="info-box">
+                <strong>💡 Dica:</strong> A Probabilidade Real deve ser calculada por você com base em análise de dados (xG, histórico, contexto). A Odd da Casa é oferecida pela casa de apostas.
+            </div>
+
+            <form onsubmit="calcularValueBet(event)">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="odd">Odd da Casa (Decimal)</label>
+                        <input type="number" id="odd" step="0.01" min="1" placeholder="Ex: 2.50" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="probabilidade">Sua Probabilidade Real (%)</label>
+                        <input type="number" id="probabilidade" step="0.1" min="0" max="100" placeholder="Ex: 45" required>
+                    </div>
+                </div>
+
+                <div class="formula-box">
+                    EV = (Odd × Probabilidade) - 1<br>
+                    Se EV > 0 → Value Bet ✓<br>
+                    Se EV ≤ 0 → Sem Valor ✗
+                </div>
+
+                <button type="submit">Calcular Value Bet</button>
+            </form>
+
+            <div id="resultValueBet" class="result-box">
+                <div class="result-row">
+                    <span class="result-label">Odd da Casa:</span>
+                    <span class="result-value" id="oddResult">-</span>
+                </div>
+                <div class="result-row">
+                    <span class="result-label">Sua Probabilidade:</span>
+                    <span class="result-value" id="probResult">-</span>
+                </div>
+                <div class="result-row">
+                    <span class="result-label">Valor Esperado (EV):</span>
+                    <span class="result-value" id="evResult">-</span>
+                </div>
+                <div id="valueBetIndicator"></div>
+            </div>
+        </div>
+
+        <!-- TAB 2: KELLY CRITERION -->
+        <div id="kelly" class="tab-content">
+            <h2>Critério de Kelly - Stake Ideal</h2>
+            <p class="subtitle">Calcule o percentual exato da sua banca que deve ser apostado com base na vantagem percebida. Recomenda-se usar Kelly Fracionário (1/4 ou 1/2 de Kelly) para reduzir volatilidade.</p>
+
+            <div class="info-box">
+                <strong>⚠️ Importante:</strong> O Kelly Criterion puro é muito agressivo. Use Kelly Fracionário (1/4 ou 1/2) para operações mais seguras.
+            </div>
+
+            <form onsubmit="calcularKelly(event)">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="bancoKelly">Banca Total (R$)</label>
+                        <input type="number" id="bancoKelly" step="0.01" min="0" placeholder="Ex: 1000" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="oddKelly">Odd da Aposta (Decimal)</label>
+                        <input type="number" id="oddKelly" step="0.01" min="1" placeholder="Ex: 2.50" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="probKelly">Sua Probabilidade de Vitória (%)</label>
+                        <input type="number" id="probKelly" step="0.1" min="0" max="100" placeholder="Ex: 50" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="fracaoKelly">Fração de Kelly</label>
+                        <select id="fracaoKelly">
+                            <option value="1">Kelly Puro (100%)</option>
+                            <option value="0.5">Kelly Fracionário (50%)</option>
+                            <option value="0.25" selected>Kelly Fracionário (25%)</option>
+                            <option value="0.1">Kelly Fracionário (10%)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="formula-box">
+                    f = (bp - q) / b<br>
+                    Onde: b = Odd - 1, p = Probabilidade, q = 1 - p<br>
+                    Stake = Banca × f × Fração
+                </div>
+
+                <button type="submit">Calcular Kelly</button>
+            </form>
+
+            <div id="resultKelly" class="result-box">
+                <div class="result-row">
+                    <span class="result-label">Kelly Criterion Puro (%):</span>
+                    <span class="result-value" id="kellyPuroResult">-</span>
+                </div>
+                <div class="result-row">
+                    <span class="result-label">Kelly Fracionário (%):</span>
+                    <span class="result-value" id="kellyFracResult">-</span>
+                </div>
+                <div class="result-row">
+                    <span class="result-label">Stake Recomendado (R$):</span>
+                    <span class="result-value" id="stakeResult">-</span>
+                </div>
+                <div class="result-row">
+                    <span class="result-label">Lucro Potencial (Vitória):</span>
+                    <span class="result-value" id="lucroResult">-</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 3: PROBABILIDADE IMPLÍCITA -->
+        <div id="probabilidade" class="tab-content">
+            <h2>Conversor de Odds → Probabilidade Implícita</h2>
+            <p class="subtitle">Converta a Odd oferecida pela casa em sua probabilidade implícita. Isso ajuda a entender o que a casa "acredita" sobre o evento.</p>
+
+            <form onsubmit="calcularProbabilidade(event)">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="oddProb">Odd (Decimal)</label>
+                        <input type="number" id="oddProb" step="0.01" min="1" placeholder="Ex: 2.00" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="margemCasa">Margem da Casa (%) - Opcional</label>
+                        <input type="number" id="margemCasa" step="0.1" min="0" max="10" placeholder="Ex: 5 (padrão: 5%)" value="5">
+                    </div>
+                </div>
+
+                <div class="formula-box">
+                    Probabilidade Implícita = (1 / Odd) × 100<br>
+                    Probabilidade Real ≈ Probabilidade Implícita - Margem da Casa
+                </div>
+
+                <button type="submit">Converter Odds</button>
+            </form>
+
+            <div id="resultProb" class="result-box">
+                <div class="result-row">
+                    <span class="result-label">Odd Oferecida:</span>
+                    <span class="result-value" id="oddProbResult">-</span>
+                </div>
+                <div class="result-row">
+                    <span class="result-label">Probabilidade Implícita:</span>
+                    <span class="result-value" id="probImplicitaResult">-</span>
+                </div>
+                <div class="result-row">
+                    <span class="result-label">Probabilidade Real (Estimada):</span>
+                    <span class="result-value" id="probRealResult">-</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 4: GUIA DE USO -->
+        <div id="guia" class="tab-content">
+            <h2>📖 Guia de Uso da Calculadora</h2>
+
+            <h3 style="margin-top: 30px; color: #1a1a1a;">1️⃣ Value Bet (EV+)</h3>
+            <p style="color: #666; line-height: 1.8; margin-bottom: 15px;">
+                Use esta aba para identificar se uma aposta tem Valor Esperado Positivo. Insira a Odd oferecida pela casa e sua probabilidade real (calculada através de análise de dados como xG, histórico de confrontos, etc.). Se o resultado for positivo, a aposta é lucrativa no longo prazo.
+            </p>
+
+            <h3 style="margin-top: 30px; color: #1a1a1a;">2️⃣ Critério de Kelly</h3>
+            <p style="color: #666; line-height: 1.8; margin-bottom: 15px;">
+                O Kelly Criterion calcula o percentual exato da sua banca que deve ser apostado. Insira sua banca total, a Odd, sua probabilidade de vitória e escolha uma fração de Kelly (recomenda-se 25% para iniciantes). O resultado é o valor em reais que você deve apostar.
+            </p>
+
+            <h3 style="margin-top: 30px; color: #1a1a1a;">3️⃣ Probabilidade Implícita</h3>
+            <p style="color: #666; line-height: 1.8; margin-bottom: 15px;">
+                Converta a Odd em probabilidade. Isso mostra o que a casa de apostas "acredita" sobre o evento. Comparando com sua análise, você identifica discrepâncias que podem indicar Value Bets.
+            </p>
+
+            <h3 style="margin-top: 30px; color: #1a1a1a;">💡 Dicas Importantes</h3>
+            <ul style="color: #666; line-height: 1.8; margin-left: 20px;">
+                <li><strong>Sempre use dados:</strong> Sua probabilidade real deve vir de análise técnica (xG, histórico, contexto), não de intuição.</li>
+                <li><strong>Kelly Fracionário é mais seguro:</strong> Use 1/4 ou 1/2 de Kelly para reduzir volatilidade e risco de quebra da banca.</li>
+                <li><strong>Registre tudo:</strong> Mantenha um diário de apostas com os valores calculados e os resultados reais.</li>
+                <li><strong>Foco no processo:</strong> O lucro é a consequência de decisões com EV+ consistentes ao longo do tempo.</li>
+            </ul>
+
+            <div class="info-box" style="margin-top: 30px;">
+                <strong>🎯 Próximos Passos:</strong> Use esta calculadora como ferramenta diária. Combine com a análise técnica do Método Analytics para identificar Value Bets e gerenciar sua banca de forma profissional.
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>Calculadora desenvolvida como bônus do <strong>Método Analytics: Trading Esportivo</strong></p>
+            <p style="margin-top: 10px;">Use com responsabilidade. Apostas envolvem risco. Sempre aposte apenas o que pode perder.</p>
+        </div>
+    </div>
+
+    <script>
+        function switchTab(tabName) {
+            // Hide all tabs
+            const tabs = document.querySelectorAll('.tab-content');
+            tabs.forEach(tab => tab.classList.remove('active'));
+
+            // Remove active class from all buttons
+            const buttons = document.querySelectorAll('.tab-button');
+            buttons.forEach(btn => btn.classList.remove('active'));
+
+            // Show selected tab
+            document.getElementById(tabName).classList.add('active');
+
+            // Add active class to clicked button
+            event.target.classList.add('active');
+        }
+
+        function calcularValueBet(event) {
+            event.preventDefault();
+
+            const odd = parseFloat(document.getElementById('odd').value);
+            const probabilidade = parseFloat(document.getElementById('probabilidade').value) / 100;
+
+            const ev = (odd * probabilidade) - 1;
+            const evPercentual = (ev * 100).toFixed(2);
+
+            document.getElementById('oddResult').textContent = odd.toFixed(2);
+            document.getElementById('probResult').textContent = (probabilidade * 100).toFixed(1) + '%';
+            document.getElementById('evResult').textContent = evPercentual + '%';
+
+            const indicator = document.getElementById('valueBetIndicator');
+            if (ev > 0) {
+                indicator.className = 'value-bet-indicator value-bet-positive';
+                indicator.innerHTML = '✅ VALUE BET DETECTADA! EV+ = ' + evPercentual + '%<br><small>Esta é uma aposta lucrativa no longo prazo.</small>';
+            } else {
+                indicator.className = 'value-bet-indicator value-bet-negative';
+                indicator.innerHTML = '❌ SEM VALOR. EV = ' + evPercentual + '%<br><small>Esta aposta não é recomendada.</small>';
+            }
+
+            document.getElementById('resultValueBet').classList.add('show');
+        }
+
+        function calcularKelly(event) {
+            event.preventDefault();
+
+            const banco = parseFloat(document.getElementById('bancoKelly').value);
+            const odd = parseFloat(document.getElementById('oddKelly').value);
+            const prob = parseFloat(document.getElementById('probKelly').value) / 100;
+            const fracao = parseFloat(document.getElementById('fracaoKelly').value);
+
+            const b = odd - 1;
+            const q = 1 - prob;
+            const f = (b * prob - q) / b;
+            const fFracionario = f * fracao;
+
+            const stakeRecomendado = banco * fFracionario;
+            const lucroVitoria = stakeRecomendado * (odd - 1);
+
+            document.getElementById('kellyPuroResult').textContent = (f * 100).toFixed(2) + '%';
+            document.getElementById('kellyFracResult').textContent = (fFracionario * 100).toFixed(2) + '%';
+            document.getElementById('stakeResult').textContent = 'R$ ' + stakeRecomendado.toFixed(2);
+            document.getElementById('lucroResult').textContent = 'R$ ' + lucroVitoria.toFixed(2);
+
+            document.getElementById('resultKelly').classList.add('show');
+        }
+
+        function calcularProbabilidade(event) {
+            event.preventDefault();
+
+            const odd = parseFloat(document.getElementById('oddProb').value);
+            const margem = parseFloat(document.getElementById('margemCasa').value) / 100;
+
+            const probImplicita = (1 / odd) * 100;
+            const probReal = probImplicita - (margem * 100);
+
+            document.getElementById('oddProbResult').textContent = odd.toFixed(2);
+            document.getElementById('probImplicitaResult').textContent = probImplicita.toFixed(2) + '%';
+            document.getElementById('probRealResult').textContent = probReal.toFixed(2) + '%';
+
+            document.getElementById('resultProb').classList.add('show');
+        }
+    </script>
+</body>
+</html>
